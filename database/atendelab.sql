@@ -1,47 +1,91 @@
- CREATE TABLE usuarios (
+DROP DATABASE IF EXISTS atendelab;
+
+CREATE DATABASE atendelab
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_general_ci;
+
+USE atendelab;
+
+CREATE TABLE usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
     perfil ENUM('admin', 'atendente') DEFAULT 'atendente',
     status ENUM('ativo', 'inativo') DEFAULT 'ativo',
-    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE pessoas (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    documento VARCHAR(20) UNIQUE,
+    nome VARCHAR(150) NOT NULL,
+    documento VARCHAR(30) NOT NULL UNIQUE,
     telefone VARCHAR(20),
-    curso VARCHAR(100),
-    periodo VARCHAR(100),
-    status VARCHAR(100)
+    email VARCHAR(150) NOT NULL,
+    curso VARCHAR(120),
+    periodo VARCHAR(20),
+    observacoes TEXT,
+    status ENUM('ativo', 'inativo') DEFAULT 'ativo',
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE tipos_atendimentos (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100),
-    descricao TEXT,  
-    status ENUM(
-        'agendado',
-        'em_andamento',
-        'cancelado',
-        'concluido'
-    ) NOT NULL DEFAULT 'agendado'
+    nome VARCHAR(100) NOT NULL,
+    descricao TEXT,
+    status ENUM('ativo', 'inativo') DEFAULT 'ativo',
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE atendimentos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     pessoa_id INT NOT NULL,
-    tipo_atendimento INT NOT NULL,
+    tipo_atendimento_id INT NOT NULL,
     usuario_id INT NOT NULL,
-    data_atendimento DATE,
-    hora_atendimento TIME,
-    descricao TEXT,
-    observacao TEXT,
-    status ENUM('ativo', 'inativo') NOT NULL DEFAULT 'ativo',
-    criado_em TIMESTAMP,
-    CONSTRAINT fk_pessoas_id FOREIGN KEY(pessoa_id) REFERENCES pessoas(id),
-    CONSTRAINT fk_tipo_atendimento FOREIGN KEY(tipo_atendimento) REFERENCES tipos_atendimentos(id),
-    CONSTRAINT fk_usuario_id FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
+    descricao TEXT NOT NULL,
+    status ENUM('aberto', 'em_andamento', 'concluido')
+        DEFAULT 'aberto',
+    data_atendimento DATE NOT NULL,
+    horario_atendimento TIME NOT NULL,
+    observacao_final TEXT,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_atendimentos_pessoa
+        FOREIGN KEY (pessoa_id) REFERENCES pessoas(id),
+    CONSTRAINT fk_atendimentos_tipo
+        FOREIGN KEY (tipo_atendimento_id) REFERENCES tipos_atendimentos(id),
+    CONSTRAINT fk_atendimentos_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
+
+INSERT INTO usuarios (nome, email, senha, perfil, status)
+VALUES (
+    'Administrador', 
+    'admin@atendelab.com', 
+    '$2y$10$J9P2kU2BAMZ3TZcuxTsW4e1D/lka8EocYHzvyoOZmCNcwDQz3RuVC', 
+    'admin', 
+    'ativo'
+);
+
+INSERT INTO tipos_atendimentos (nome, descricao, status) VALUES
+('Dúvida acadêmica', 'Dúvidas sobre disciplinas, conteúdos e atividades.', 'ativo'),
+('Orientação de atividade', 'Orientações sobre trabalhos, TCC e projetos.', 'ativo'),
+('Suporte técnico', 'Problemas com sistemas, equipamentos e acessos.', 'ativo'),
+('Matrícula e documentação', 'Solicitações de matrícula, declarações e históricos.', 'ativo'),
+('Acesso ao laboratório', 'Liberação de uso e agendamento de laboratórios.', 'ativo');
+
+INSERT INTO pessoas
+(nome, documento, telefone, email, curso, periodo, status)
+VALUES
+('João da Silva', '123.456.789-00', '(47) 99999-0001', 
+ 'joao.silva@exemplo.com', 'Engenharia de Software', '5º', 'ativo'),
+('Ana Carolina', '987.654.321-00', '(47) 99999-0002', 
+ 'ana.carolina@exemplo.com', 'Sistemas de Informação', '7º', 'ativo');

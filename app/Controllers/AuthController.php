@@ -13,15 +13,15 @@ class AuthController
         $this->pdo = $pdo;
     }
 
-    public function exibirLogin(): void
+public function exibirLogin(): void
     {
         if (usuarioAutenticado()) {
             header('Location: ?controller=auth&action=dashboard');
             exit;
         }
 
-        $erro     = $_SESSION['erro_login'] ?? null;
-        $mensagem = $_SESSION['mensagem']   ?? null;
+        $erroLogin = $_SESSION['erro_login'] ?? null;
+        $mensagem = $_SESSION['mensagem'] ?? null;
 
         unset($_SESSION['erro_login'], $_SESSION['mensagem']);
 
